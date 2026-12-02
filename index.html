@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Braise — Le service, sans le chaos</title>
+  <meta name="description" content="Braise, tableau de bord de restaurant : plan de salle, réservations, cuisine et carte en un seul écran.">
+  <meta name="theme-color" content="#14110f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314110f'/%3E%3Cpath d='M16 6c4 5 7 8 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3.5-6.5C12 15 13.5 16 15 16c-1-3 0-7 1-10z' fill='%23ff6a2b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("braise-theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { /* stockage indisponible : thème par défaut */ }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Braise, accueil">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M16 6c4 5 7 8 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3.5-6.5C12 15 13.5 16 15 16c-1-3 0-7 1-10z"/></svg>
+      <span>Braise</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#salle">Salle</a>
+      <a href="#cuisine">Cuisine</a>
+      <a href="#carte">Carte</a>
+      <a href="#chiffres">Chiffres</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Passer en thème clair" title="Changer de thème">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="btn btn-primary" id="openBooking" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Réservation</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span id="todayLabel">Service du soir</span></p>
+        <h1>Le service,<br><em>sans le chaos.</em></h1>
+        <p class="lead">Salle, cuisine, carte et réservations réunies sur un seul écran. Chaque table, chaque ticket, en temps réel.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-card art-ticket">
+          <div class="ticket-top"><span class="ticket-table">Table T9</span><span class="timer late">17 min</span></div>
+          <ul><li><b>2×</b>Côte de bœuf</li><li><b>3×</b>Risotto aux cèpes</li><li><b>3×</b>Joue de porc</li></ul>
+          <div class="art-bar"><i></i></div>
+        </div>
+        <div class="art-card art-arrival">
+          <span class="art-label">Prochaine arrivée</span>
+          <strong>19:45</strong>
+          <span>Sofia Benali · 2 pers.</span>
+          <span class="art-pill">Anniversaire</span>
+        </div>
+        <div class="art-card art-ring">
+          <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32"/><circle class="ring-val" cx="40" cy="40" r="32"/></svg>
+          <span><b>92 %</b>de tables<br>tournées</span>
+        </div>
+      </div>
+      <dl class="kpis">
+        <div class="kpi"><dt>Couverts réservés</dt><dd><b id="kpiCovers" data-count="0">0</b></dd><span class="kpi-sub" id="kpiCoversSub">ce soir</span></div>
+        <div class="kpi"><dt>Occupation de la salle</dt><dd><b id="kpiOccupancy">0</b><small>%</small></dd><div class="meter" aria-hidden="true"><i id="kpiOccBar"></i></div></div>
+        <div class="kpi"><dt>Chiffre d'affaires</dt><dd><b id="kpiRevenue" data-target="4860">0</b><small>€</small></dd><span class="kpi-sub up">+12 % vs mercredi dernier</span></div>
+        <div class="kpi"><dt>Tickets en cuisine</dt><dd><b id="kpiTickets">0</b></dd><span class="kpi-sub" id="kpiServed">0 envoyés ce soir</span></div>
+      </dl>
+    </section>
+
+    <!-- PLAN DE SALLE -->
+    <section class="block" id="salle" aria-labelledby="salleTitle">
+      <div class="block-head">
+        <div>
+          <p class="kicker">01 — Plan de salle</p>
+          <h2 id="salleTitle">Chaque table, <em>d'un coup d'œil.</em></h2>
+        </div>
+        <div class="chips" role="group" aria-label="Filtrer par zone" id="zoneFilter">
+          <button class="chip is-on" type="button" data-zone="all" aria-pressed="true">Tout</button>
+          <button class="chip" type="button" data-zone="salle" aria-pressed="false">Salle</button>
+          <button class="chip" type="button" data-zone="terrasse" aria-pressed="false">Terrasse</button>
+          <button class="chip" type="button" data-zone="bar" aria-pressed="false">Comptoir</button>
+        </div>
+      </div>
+
+      <div class="floor-wrap">
+        <div class="floor-card">
+          <ul class="legend" id="legend" aria-label="Légende des statuts"></ul>
+          <div class="placing-banner" id="placingBanner" hidden>
+            <span id="placingText">Choisissez une table</span>
+            <button class="btn btn-ghost btn-sm" id="cancelPlacing" type="button">Annuler</button>
+          </div>
+          <div class="floor" id="floor"></div>
+        </div>
+
+        <aside class="resa-card" aria-labelledby="resaTitle">
+          <div class="resa-head">
+            <h3 id="resaTitle">Réservations</h3>
+            <span class="badge" id="resaCount">0</span>
+          </div>
+          <p class="hint"><span class="only-desk">Glissez une réservation sur une table libre, ou utilisez</span><span class="only-touch">Touchez</span> « Placer ».</p>
+          <ul class="resa-list" id="resaList"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CUISINE -->
+    <section class="block" id="cuisine" aria-labelledby="cuisineTitle">
+      <div class="block-head">
+        <div>
+          <p class="kicker">02 — Cuisine</p>
+          <h2 id="cuisineTitle">Les tickets <em>avancent seuls.</em></h2>
+        </div>
+        <p class="block-note">Glissez un ticket d'une colonne à l'autre, ou touchez <b>Avancer</b>.</p>
+      </div>
+      <div class="board" id="board">
+        <div class="col" data-col="todo"><div class="col-head"><span class="dot dot-todo"></span><h3>À préparer</h3><span class="badge" data-count-for="todo">0</span></div><ul class="col-body" data-drop="todo" aria-label="Tickets à préparer"></ul></div>
+        <div class="col" data-col="cooking"><div class="col-head"><span class="dot dot-cooking"></span><h3>En cuisine</h3><span class="badge" data-count-for="cooking">0</span></div><ul class="col-body" data-drop="cooking" aria-label="Tickets en cuisine"></ul></div>
+        <div class="col" data-col="ready"><div class="col-head"><span class="dot dot-ready"></span><h3>Prêt à envoyer</h3><span class="badge" data-count-for="ready">0</span></div><ul class="col-body" data-drop="ready" aria-label="Tickets prêts"></ul></div>
+      </div>
+    </section>
+
+    <!-- CARTE -->
+    <section class="block" id="carte" aria-labelledby="carteTitle">
+      <div class="block-head">
+        <div>
+          <p class="kicker">03 — Carte</p>
+          <h2 id="carteTitle">La carte, <em>à jour en un geste.</em></h2>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr-only">Rechercher un plat</span>
+          <input id="menuSearch" type="search" placeholder="Rechercher un plat, un ingrédient…" autocomplete="off">
+        </label>
+      </div>
+      <div class="menu-tools">
+        <div class="tabs" role="tablist" aria-label="Catégories" id="menuTabs">
+          <button role="tab" class="tab" aria-selected="true" data-cat="all" type="button">Tout</button>
+          <button role="tab" class="tab" aria-selected="false" data-cat="entree" type="button">Entrées</button>
+          <button role="tab" class="tab" aria-selected="false" data-cat="plat" type="button">Plats</button>
+          <button role="tab" class="tab" aria-selected="false" data-cat="dessert" type="button">Desserts</button>
+          <button role="tab" class="tab" aria-selected="false" data-cat="vin" type="button">Vins</button>
+        </div>
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="fVeg"><span>Végétarien</span></label>
+          <label class="check"><input type="checkbox" id="fGf"><span>Sans gluten</span></label>
+        </div>
+      </div>
+      <p class="result-line" id="menuCount" aria-live="polite"></p>
+      <ul class="menu-grid" id="menuGrid" role="tabpanel" aria-labelledby="carteTitle"></ul>
+      <p class="empty" id="menuEmpty" hidden>Aucun plat ne correspond. Essayez un autre mot.</p>
+    </section>
+
+    <!-- CHIFFRES -->
+    <section class="block" id="chiffres" aria-labelledby="chiffresTitle">
+      <div class="block-head">
+        <div>
+          <p class="kicker">04 — Chiffres</p>
+          <h2 id="chiffresTitle">La semaine, <em>en clair.</em></h2>
+        </div>
+        <div class="seg" role="group" aria-label="Indicateur" id="metricSwitch">
+          <button type="button" class="seg-btn is-on" data-metric="ca" aria-pressed="true">Chiffre d'affaires</button>
+          <button type="button" class="seg-btn" data-metric="couverts" aria-pressed="false">Couverts</button>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-top">
+          <div><span class="muted" id="chartLabel">Total de la semaine</span><strong class="chart-total"><span id="chartTotal">0</span><small id="chartUnit"> €</small></strong></div>
+          <div class="chart-peak"><span class="muted">Meilleur jour</span><strong id="chartPeak">—</strong></div>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="Graphique de la semaine"></div>
+        <div class="chart-tip" id="chartTip" hidden></div>
+      </div>
+      <div class="dishes">
+        <h3>Plats les plus commandés</h3>
+        <ol class="top-list" id="topList"></ol>
+        <div class="mini-stats">
+          <div><span class="muted">Ticket moyen</span><b>38 €</b></div>
+          <div><span class="muted">Temps en cuisine</span><b>14 min</b></div>
+          <div><span class="muted">Note moyenne</span><b>4,8/5</b></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="brand small"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M16 6c4 5 7 8 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3.5-6.5C12 15 13.5 16 15 16c-1-3 0-7 1-10z"/></svg>Braise</span>
+    <span>Projet de démonstration — toutes les données sont fictives.</span>
+  </footer>
+
+  <!-- MODALE TABLE -->
+  <div class="modal" id="tableModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+      <button class="icon-btn modal-x" type="button" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <p class="kicker" id="tmZone">Salle</p>
+      <h2 id="tmTitle">Table</h2>
+      <p class="muted" id="tmInfo"></p>
+      <div class="tm-guest" id="tmGuest" hidden></div>
+      <p class="label">Changer le statut</p>
+      <div class="status-pick" id="tmStatus" role="group" aria-label="Statut de la table"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close>Fermer</button>
+        <button class="btn btn-primary" type="button" id="tmFree">Libérer la table</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE RÉSERVATION -->
+  <div class="modal" id="bookingModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+      <button class="icon-btn modal-x" type="button" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <p class="kicker">Nouvelle réservation</p>
+      <h2 id="bkTitle">Un couvert de plus, <em>en dix secondes.</em></h2>
+      <form id="bookingForm" novalidate>
+        <div class="field">
+          <label for="bkName">Nom du client</label>
+          <input id="bkName" name="name" type="text" autocomplete="off" placeholder="Ex. Camille Rivière">
+          <p class="err" id="bkNameErr"></p>
+        </div>
+        <div class="field">
+          <label for="bkPhone">Téléphone</label>
+          <input id="bkPhone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78">
+          <p class="err" id="bkPhoneErr"></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="bkTime">Heure</label>
+            <select id="bkTime" name="time">
+              <option value="">Choisir…</option>
+              <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option>
+            </select>
+            <p class="err" id="bkTimeErr"></p>
+          </div>
+          <div class="field">
+            <label for="bkGuests">Couverts</label>
+            <div class="stepper">
+              <button type="button" class="step" data-step="-1" aria-label="Retirer un couvert">−</button>
+              <input id="bkGuests" name="guests" type="number" min="1" max="10" value="2" inputmode="numeric">
+              <button type="button" class="step" data-step="1" aria-label="Ajouter un couvert">+</button>
+            </div>
+            <p class="err" id="bkGuestsErr"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bkNote">Note <span class="muted">(facultatif)</span></label>
+          <input id="bkNote" name="note" type="text" maxlength="60" placeholder="Anniversaire, allergie, terrasse…">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close>Annuler</button>
+          <button class="btn btn-primary" type="submit">Confirmer la réservation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
